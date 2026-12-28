@@ -1,0 +1,19 @@
+name: Build Abysse VST3
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    if: ${{ true }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+      - run: cmake --build build --config Release --parallel 2
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Abysse-${{ matrix.os }}
+          path: build/Abysse_artefacts/**/VST3/
+          if-no-files-found: error
